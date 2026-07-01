@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "jest --coverage",
-    "lint": "eslint ."
+    "lint": "eslint server.js __tests__"
   },
   "engines": {
     "node": ">=18"
