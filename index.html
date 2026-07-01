@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow API – REST Task Manager</title>
+  <meta name="description" content="A beautiful REST API-powered Task Manager built with Bootstrap 5. Create, read, update, and delete tasks via a clean JSON REST API." />
+
+  <!-- Bootstrap 5 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="mainNavbar">
+    <div class="container-xl">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+        <span class="brand-icon"><i class="bi bi-lightning-charge-fill"></i></span>
+        <span class="fw-800">TaskFlow <span class="text-accent">API</span></span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navContent">
+        <ul class="navbar-nav ms-auto align-items-center gap-2">
+          <li class="nav-item">
+            <a class="nav-link active" href="#dashboard">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#api-explorer">API Explorer</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#docs">Docs</a>
+          </li>
+          <li class="nav-item ms-2">
+            <button class="btn btn-sm btn-accent" id="addTaskBtn" data-bs-toggle="modal" data-bs-target="#taskModal">
+              <i class="bi bi-plus-lg me-1"></i> New Task
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section py-5" id="dashboard">
+    <div class="container-xl">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-6">
+          <span class="badge badge-accent mb-3">REST API + Bootstrap UI</span>
+          <h1 class="display-5 fw-800 mb-3">
+            Manage Tasks with a <span class="text-gradient">REST API</span>
+          </h1>
+          <p class="lead text-muted mb-4">
+            A full CRUD demonstration using a clean in-browser REST API simulation. Create, read, update, and delete tasks — all via JSON endpoints.
+          </p>
+          <div class="d-flex gap-3 flex-wrap">
+            <button class="btn btn-accent btn-lg px-4" data-bs-toggle="modal" data-bs-target="#taskModal">
+              <i class="bi bi-plus-circle me-2"></i>Create Task
+            </button>
+            <a href="#api-explorer" class="btn btn-outline-light btn-lg px-4">
+              <i class="bi bi-terminal me-2"></i>API Explorer
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <!-- Stats Cards -->
+          <div class="row g-3" id="statsRow">
+            <div class="col-6">
+              <div class="stat-card glass-card p-4 rounded-4 text-center">
+                <div class="stat-icon text-accent mb-2"><i class="bi bi-list-task fs-2"></i></div>
+                <div class="display-6 fw-700" id="statTotal">0</div>
+                <div class="text-muted small">Total Tasks</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="stat-card glass-card p-4 rounded-4 text-center">
+                <div class="stat-icon text-success mb-2"><i class="bi bi-check-circle fs-2"></i></div>
+                <div class="display-6 fw-700 text-success" id="statDone">0</div>
+                <div class="text-muted small">Completed</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="stat-card glass-card p-4 rounded-4 text-center">
+                <div class="stat-icon text-warning mb-2"><i class="bi bi-hourglass-split fs-2"></i></div>
+                <div class="display-6 fw-700 text-warning" id="statPending">0</div>
+                <div class="text-muted small">Pending</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="stat-card glass-card p-4 rounded-4 text-center">
+                <div class="stat-icon text-danger mb-2"><i class="bi bi-exclamation-triangle fs-2"></i></div>
+                <div class="display-6 fw-700 text-danger" id="statHigh">0</div>
+                <div class="text-muted small">High Priority</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Dashboard -->
+  <section class="py-5">
+    <div class="container-xl">
+      <div class="row g-4">
+
+        <!-- Task List Column -->
+        <div class="col-lg-8">
+          <!-- Toolbar -->
+          <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+            <h2 class="h4 fw-700 mb-0"><i class="bi bi-kanban me-2 text-accent"></i>Task Board</h2>
+            <div class="d-flex gap-2 flex-wrap align-items-center">
+              <!-- Search -->
+              <div class="input-group input-group-sm" style="width:200px">
+                <span class="input-group-text bg-glass border-glass"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" class="form-control bg-glass border-glass" id="searchInput" placeholder="Search tasks…" />
+              </div>
+              <!-- Filter -->
+              <select class="form-select form-select-sm bg-glass border-glass" id="filterStatus" style="width:130px">
+                <option value="all">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="in-progress">In Progress</option>
+                <option value="done">Done</option>
+              </select>
+              <!-- Priority Filter -->
+              <select class="form-select form-select-sm bg-glass border-glass" id="filterPriority" style="width:130px">
+                <option value="all">All Priority</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Task Cards Container -->
+          <div id="taskContainer">
+            <!-- Populated by JS -->
+          </div>
+          <div id="emptyState" class="text-center py-5 d-none">
+            <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+            <p class="text-muted">No tasks found. Create your first task!</p>
+            <button class="btn btn-accent btn-sm" data-bs-toggle="modal" data-bs-target="#taskModal">
+              <i class="bi bi-plus me-1"></i> Add Task
+            </button>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+          <!-- API Request Log -->
+          <div class="glass-card rounded-4 p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-700 mb-0"><i class="bi bi-activity me-2 text-accent"></i>API Log</h5>
+              <button class="btn btn-sm btn-outline-secondary" id="clearLogBtn">
+                <i class="bi bi-trash3 me-1"></i>Clear
+              </button>
+            </div>
+            <div id="apiLog" class="api-log-container">
+              <div class="log-empty text-muted small text-center py-3">
+                <i class="bi bi-broadcast d-block fs-4 mb-2"></i>API calls will appear here…
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="glass-card rounded-4 p-4">
+            <h5 class="fw-700 mb-3"><i class="bi bi-lightning me-2 text-accent"></i>Quick Actions</h5>
+            <div class="d-grid gap-2">
+              <button class="btn btn-outline-accent btn-sm text-start" id="loadSampleBtn">
+                <i class="bi bi-cloud-download me-2"></i>Load Sample Data
+              </button>
+              <button class="btn btn-outline-secondary btn-sm text-start" id="exportBtn">
+                <i class="bi bi-download me-2"></i>Export as JSON
+              </button>
+              <button class="btn btn-outline-danger btn-sm text-start" id="clearAllBtn">
+                <i class="bi bi-trash me-2"></i>Clear All Tasks
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- API Explorer Section -->
+  <section class="py-5 bg-explorer" id="api-explorer">
+    <div class="container-xl">
+      <div class="text-center mb-5">
+        <span class="badge badge-accent mb-2">Live API</span>
+        <h2 class="fw-800 display-6">API <span class="text-gradient">Explorer</span></h2>
+        <p class="text-muted">Send real requests to the in-browser REST API</p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Endpoint Selector -->
+        <div class="col-lg-5">
+          <div class="glass-card rounded-4 p-4 h-100">
+            <h5 class="fw-700 mb-4"><i class="bi bi-server me-2 text-accent"></i>Endpoints</h5>
+
+            <div class="endpoint-list d-flex flex-column gap-2">
+              <div class="endpoint-item active" data-method="GET" data-path="/api/tasks" data-body="">
+                <span class="method-badge method-get">GET</span>
+                <span class="endpoint-path">/api/tasks</span>
+                <small class="text-muted ms-auto">List all tasks</small>
+              </div>
+              <div class="endpoint-item" data-method="GET" data-path="/api/tasks/:id" data-body="">
+                <span class="method-badge method-get">GET</span>
+                <span class="endpoint-path">/api/tasks/:id</span>
+                <small class="text-muted ms-auto">Get one task</small>
+              </div>
+              <div class="endpoint-item" data-method="POST" data-path="/api/tasks" data-body='{"title":"New Task","description":"Task description","priority":"high","status":"pending","category":"Work"}'>
+                <span class="method-badge method-post">POST</span>
+                <span class="endpoint-path">/api/tasks</span>
+                <small class="text-muted ms-auto">Create task</small>
+              </div>
+              <div class="endpoint-item" data-method="PUT" data-path="/api/tasks/:id" data-body='{"title":"Updated Task","status":"done","priority":"medium"}'>
+                <span class="method-badge method-put">PUT</span>
+                <span class="endpoint-path">/api/tasks/:id</span>
+                <small class="text-muted ms-auto">Update task</small>
+              </div>
+              <div class="endpoint-item" data-method="PATCH" data-path="/api/tasks/:id/status" data-body='{"status":"done"}'>
+                <span class="method-badge method-patch">PATCH</span>
+                <span class="endpoint-path">/api/tasks/:id/status</span>
+                <small class="text-muted ms-auto">Patch status</small>
+              </div>
+              <div class="endpoint-item" data-method="DELETE" data-path="/api/tasks/:id" data-body="">
+                <span class="method-badge method-delete">DELETE</span>
+                <span class="endpoint-path">/api/tasks/:id</span>
+                <small class="text-muted ms-auto">Delete task</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Request / Response Panel -->
+        <div class="col-lg-7">
+          <div class="glass-card rounded-4 p-4">
+            <div class="row g-3 mb-3">
+              <div class="col-auto">
+                <select class="form-select bg-glass border-glass fw-600" id="explorerMethod">
+                  <option class="text-success" value="GET">GET</option>
+                  <option class="text-warning" value="POST">POST</option>
+                  <option value="PUT">PUT</option>
+                  <option value="PATCH">PATCH</option>
+                  <option class="text-danger" value="DELETE">DELETE</option>
+                </select>
+              </div>
+              <div class="col">
+                <input type="text" class="form-control bg-glass border-glass font-mono" id="explorerUrl" value="/api/tasks" placeholder="Endpoint URL" />
+              </div>
+              <div class="col-auto">
+                <button class="btn btn-accent px-4" id="sendRequestBtn">
+                  <i class="bi bi-send me-1"></i>Send
+                </button>
+              </div>
+            </div>
+
+            <!-- Request Body -->
+            <div class="mb-3" id="bodySection">
+              <label class="form-label text-muted small fw-600">REQUEST BODY (JSON)</label>
+              <textarea class="form-control bg-glass border-glass font-mono" id="explorerBody" rows="5" placeholder='{ "key": "value" }'></textarea>
+            </div>
+
+            <!-- Response -->
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="form-label text-muted small fw-600 mb-0">RESPONSE</label>
+                <span id="responseStatus" class="badge bg-secondary">—</span>
+              </div>
+              <div class="response-box rounded-3 p-3 font-mono small" id="responseBox">
+                <span class="text-muted">Send a request to see the response…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Docs Section -->
+  <section class="py-5" id="docs">
+    <div class="container-xl">
+      <div class="text-center mb-5">
+        <span class="badge badge-accent mb-2">Documentation</span>
+        <h2 class="fw-800 display-6">API <span class="text-gradient">Reference</span></h2>
+        <p class="text-muted">Complete endpoint documentation for the TaskFlow REST API</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="glass-card rounded-4 p-4 h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <span class="method-badge method-get fs-6 px-3 py-1">GET</span>
+              <code class="text-accent">/api/tasks</code>
+            </div>
+            <p class="text-muted small">Returns a list of all tasks. Supports optional query params: <code>?status=</code>, <code>?priority=</code>, <code>?search=</code></p>
+            <pre class="response-box rounded-3 p-3 small mb-0"><code>200 OK
+[
+  {
+    "id": 1,
+    "title": "Design API",
+    "status": "done",
+    "priority": "high",
+    "category": "Work",
+    "createdAt": "2026-07-01"
+  }
+]</code></pre>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="glass-card rounded-4 p-4 h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <span class="method-badge method-post fs-6 px-3 py-1">POST</span>
+              <code class="text-accent">/api/tasks</code>
+            </div>
+            <p class="text-muted small">Creates a new task. Returns the created task object with a generated <code>id</code> and <code>createdAt</code>.</p>
+            <pre class="response-box rounded-3 p-3 small mb-0"><code>// Body
+{
+  "title": "string (required)",
+  "description": "string",
+  "priority": "high|medium|low",
+  "status": "pending|in-progress|done",
+  "category": "string"
+}
+// Response: 201 Created</code></pre>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="glass-card rounded-4 p-4 h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <span class="method-badge method-put fs-6 px-3 py-1">PUT</span>
+              <code class="text-accent">/api/tasks/:id</code>
+            </div>
+            <p class="text-muted small">Replaces the task with the given <code>id</code>. All fields should be provided. Returns updated task.</p>
+            <pre class="response-box rounded-3 p-3 small mb-0"><code>200 OK
+{
+  "id": 1,
+  "title": "Updated Title",
+  "status": "done",
+  "priority": "low",
+  "category": "Personal",
+  "updatedAt": "2026-07-01"
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="glass-card rounded-4 p-4 h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <span class="method-badge method-delete fs-6 px-3 py-1">DELETE</span>
+              <code class="text-accent">/api/tasks/:id</code>
+            </div>
+            <p class="text-muted small">Deletes the task by <code>id</code>. Returns a success message and the deleted task's id.</p>
+            <pre class="response-box rounded-3 p-3 small mb-0"><code>200 OK
+{
+  "message": "Task deleted successfully",
+  "deletedId": 1
+}
+
+404 Not Found
+{
+  "error": "Task not found"
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer-section py-4 mt-3">
+    <div class="container-xl text-center">
+      <p class="text-muted small mb-0">
+        <i class="bi bi-lightning-charge-fill text-accent me-1"></i>
+        <strong>TaskFlow API</strong> — Built with Bootstrap 5 &amp; Vanilla JS · REST CRUD Demo
+      </p>
+    </div>
+  </footer>
+
+  <!-- Task Create/Edit Modal -->
+  <div class="modal fade" id="taskModal" tabindex="-1" aria-labelledby="taskModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-glass">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-700" id="taskModalLabel">
+            <i class="bi bi-plus-circle me-2 text-accent"></i>New Task
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body pt-3">
+          <form id="taskForm" novalidate>
+            <input type="hidden" id="taskId" value="" />
+            <div class="mb-3">
+              <label class="form-label fw-600 small">Title <span class="text-danger">*</span></label>
+              <input type="text" class="form-control bg-glass border-glass" id="taskTitle" placeholder="Enter task title…" required />
+              <div class="invalid-feedback">Title is required.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-600 small">Description</label>
+              <textarea class="form-control bg-glass border-glass" id="taskDesc" rows="3" placeholder="Optional description…"></textarea>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-600 small">Priority</label>
+                <select class="form-select bg-glass border-glass" id="taskPriority">
+                  <option value="low">🟢 Low</option>
+                  <option value="medium" selected>🟡 Medium</option>
+                  <option value="high">🔴 High</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-600 small">Status</label>
+                <select class="form-select bg-glass border-glass" id="taskStatus">
+                  <option value="pending" selected>Pending</option>
+                  <option value="in-progress">In Progress</option>
+                  <option value="done">Done</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-600 small">Category</label>
+              <input type="text" class="form-control bg-glass border-glass" id="taskCategory" placeholder="e.g. Work, Personal, Dev…" value="General" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-600 small">Due Date</label>
+              <input type="date" class="form-control bg-glass border-glass" id="taskDueDate" />
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-accent px-4" id="saveTaskBtn">
+            <i class="bi bi-check-lg me-1"></i>Save Task
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Detail Modal -->
+  <div class="modal fade" id="taskDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-glass">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-700" id="detailModalTitle">Task Details</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="taskDetailBody">
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-outline-accent" id="editFromDetail">
+            <i class="bi bi-pencil me-1"></i>Edit
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+    <div id="toastNotif" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body fw-600" id="toastMessage">Done!</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
