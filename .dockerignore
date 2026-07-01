@@ -1,0 +1,9 @@
+node_modules
+npm-debug.log
+.git
+.github
+__tests__
+coverage
+k8s
+*.md
+.env
